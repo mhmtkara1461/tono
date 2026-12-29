@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="TONO — Kyoto seramik estetiğiyle renk algını test et! Android Kapalı Beta'ya 2 adımda ücretsiz katıl." />
+  <meta property="og:title" content="TONO: Color Perception Puzzle — Kapalı Beta" />
+  <meta property="og:description" content="Android Kapalı Beta'ya 2 adımda katıl: Kyoto seramikleri, hareketli hayvan sürüleri ve 7 Göz Rütbesi!" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://mhmtkara1461.github.io/tono/" />
+  <meta property="og:image" content="https://mhmtkara1461.github.io/tono/assets/feature.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <title>TONO — Kapalı Beta | Closed Beta</title>
+  <link rel="icon" type="image/png" href="assets/icon.png" />
+  <style>
+    :root {
+      --bg: #e8e1d3;
+      --bg-warm: #dfd5c2;
+      --card: #f4efe6;
+      --card-alt: #ece4d6;
+      --indigo: #243652;
+      --indigo-soft: #31496d;
+      --gold: #c4a15a;
+      --gold-deep: #9e7b36;
+      --vermilion: #b24532;
+      --ink: #2d2822;
+      --muted: #665d50;
+      --ok-bg: #e4f0e4;
+      --ok-border: #4a7c52;
+      --ok-ink: #234929;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 50% -10%, rgba(196, 161, 90, 0.24) 0%, transparent 48%),
+        linear-gradient(180deg, var(--bg) 0%, var(--bg-warm) 100%);
+      color: var(--ink);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    .wrap { max-width: 520px; margin: 0 auto; padding: 18px 14px 36px; }
+
+    /* Header */
+    .top-bar {
+      background: var(--card);
+      border: 2px solid var(--gold);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 10px 26px rgba(36, 54, 82, 0.12);
+    }
+    .icon {
+      width: 56px; height: 56px;
+      border-radius: 14px;
+      border: 2px solid var(--gold-deep);
+      flex-shrink: 0;
+    }
+    .top-info { min-width: 0; flex: 1; }
+    h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.3rem;
+      color: var(--indigo);
+      line-height: 1.15;
+      letter-spacing: 0.04em;
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 9px; border-radius: 999px;
+      font-size: 0.72rem; font-weight: 700;
+    }
+    .badge-beta {
+      background: rgba(36, 54, 82, 0.1);
+      border: 1px solid rgba(36, 54, 82, 0.3);
+      color: var(--indigo);
+    }
+    .pulse-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--ok-border);
+      box-shadow: 0 0 0 2px rgba(74, 124, 82, 0.25);
+    }
+    .lang-toggle {
+      display: flex;
+      border: 1.5px solid var(--gold);
+      border-radius: 10px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: var(--card-alt);
+    }
+    .lang-toggle button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 6px 9px;
+      cursor: pointer;
+    }
+    .lang-toggle button.active {
+      background: var(--indigo);
+      color: #f9f6f0;
+    }
+
+    /* In-App Browser Warning (BladeMerge Instagram WebView Lesson) */
+    .inapp-banner {
+      display: none;
+      margin-top: 12px;
+      padding: 13px 14px;
+      border-radius: 14px;
+      background: #fff6e5;
+      border: 2px solid var(--vermilion);
+      box-shadow: 0 8px 20px rgba(178, 69, 50, 0.14);
+    }
+    .inapp-title { font-size: 0.88rem; font-weight: 800; color: var(--vermilion); margin-bottom: 4px; }
+    .inapp-body { font-size: 0.8rem; color: var(--ink); line-height: 1.42; }
+    .inapp-btn {
+      display: none;
+      margin-top: 9px;
+      width: 100%;
+      text-align: center;
+      text-decoration: none;
+      padding: 11px 12px;
+      border-radius: 11px;
+      background: var(--vermilion);
+      color: #fffaf4;
+      font-weight: 800;
+      font-size: 0.88rem;
+    }
+    .inapp-fallback { margin-top: 7px; font-size: 0.74rem; color: var(--muted); }
+
+    /* Hero Banner */
+    .hero-banner {
+      margin-top: 12px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid var(--gold);
+      background: var(--indigo);
+      box-shadow: 0 12px 26px rgba(36, 54, 82, 0.16);
+    }
+    .hero-banner picture, .hero-banner img { display: block; width: 100%; height: auto; }
+
+    /* 2-Step Funnel Card (open by default!) */
+    .funnel-card {
+      margin-top: 14px;
+      background: var(--card);
+      border: 2px solid var(--gold);
+      border-radius: 18px;
+      padding: 18px 15px 16px;
+      box-shadow: 0 12px 28px rgba(36, 54, 82, 0.12);
+    }
+    .funnel-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.06rem;
+      color: var(--indigo);
+      margin-bottom: 4px;
+    }
+    .funnel-sub { font-size: 0.82rem; color: var(--muted); margin-bottom: 14px; }
+
+    .ios-note {
+      display: none;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: #e9f0f8;
+      border: 1.5px solid #6b8cb3;
+      color: var(--indigo);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .step-box {
+      background: var(--card-alt);
+      border: 1.5px solid rgba(158, 123, 54, 0.45);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .step-head {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 8px;
+    }
+    .step-num {
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      background: var(--indigo);
+      color: #f9f6f0;
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .step-label { font-size: 0.88rem; font-weight: 800; color: var(--ink); }
+    .step-desc { font-size: 0.78rem; color: var(--muted); margin-bottom: 10px; }
+
+    .step-btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      text-decoration: none;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .step-btn:active { transform: scale(0.985); }
+    .step-btn.secondary {
+      background: var(--indigo);
+      color: #f9f6f0;
+      border: 1.5px solid var(--indigo);
+    }
+    .step-btn.primary {
+      background: linear-gradient(180deg, #d7b670 0%, var(--gold-deep) 100%);
+      color: #20170a;
+      border: 1.5px solid #7f6127;
+      box-shadow: 0 5px 14px rgba(158, 123, 54, 0.28);
+    }
+    @keyframes kintsugiPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(196, 161, 90, 0.65), 0 6px 16px rgba(158, 123, 54, 0.32); }
+      50% { box-shadow: 0 0 0 8px rgba(196, 161, 90, 0), 0 8px 20px rgba(158, 123, 54, 0.48); }
+    }
+    .step-btn.primary.ready-pulse { animation: kintsugiPulse 1.9s ease-in-out infinite; }
+
+    .step-done-chip {
+      display: none;
+      margin-top: 9px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      color: var(--ok-ink);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .direct-play-link {
+      display: block;
+      margin-top: 9px;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--indigo-soft);
+      text-decoration: none;
+    }
+    .direct-play-link:hover { text-decoration: underline; }
+    .step-tip {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--card);
+      border: 1px dashed rgba(158, 123, 54, 0.5);
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    /* Feature Chips */
+    .features {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-top: 14px;
+    }
+    .feat {
+      background: var(--card);
+      border: 1.5px solid rgba(196, 161, 90, 0.55);
+      border-radius: 13px;
+      padding: 11px 10px;
+      font-size: 0.78rem;
+    }
+    .feat strong { display: block; color: var(--indigo); font-size: 0.82rem; margin-bottom: 2px; }
+    .feat span { color: var(--muted); }
+
+    footer {
+      margin-top: 22px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 6px;
+    }
+    .footer-links a { color: var(--indigo); font-weight: 700; text-decoration: none; }
+    .footer-links a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top-bar">
+      <img class="icon" src="assets/icon.png" alt="TONO icon" width="56" height="56" />
+      <div class="top-info">
+        <h1>TONO</h1>
+        <div class="badges">
+          <span class="badge badge-beta"><span class="pulse-dot"></span><span data-i18n="badgeBeta">Kapalı Beta Açık • Ücretsiz</span></span>
+        </div>
+      </div>
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button id="btnLangTr" type="button">TR</button>
+        <button id="btnLangEn" type="button">EN</button>
+      </div>
+    </header>
+
+    <div id="inAppBanner" class="inapp-banner" role="alert">
+      <div class="inapp-title" data-i18n="inappTitle">⚠️ Uygulama içi tarayıcıdasın</div>
+      <div class="inapp-body" data-i18n="inappBody">Instagram/TikTok içi tarayıcıda Google oturumu kopabilir ve indirme açılmayabilir. Sorunsuz kurulum için Chrome'da aç.</div>
+      <a id="btnOpenChrome" class="inapp-btn" href="#" data-i18n="inappBtn">Chrome'da Aç</a>
+      <div class="inapp-fallback" data-i18n="inappFallback">Buton açılmazsa sağ üstteki ⋮ menüsünden "Harici tarayıcıda aç" seçeneğine dokun.</div>
+    </div>
+
+    <div class="hero-banner">
+      <picture>
+        <source srcset="assets/feature.jpg" type="image/jpeg" />
+        <img src="assets/feature.png" alt="TONO: Color Perception Puzzle" width="1024" height="500" />
+      </picture>
+    </div>
+
+    <section class="funnel-card">
+      <h2 class="funnel-title" data-i18n="funnelTitle">Android Kapalı Beta'ya 2 Adımda Katıl</h2>
+      <p class="funnel-sub" data-i18n="funnelSub">Google Play kuralı gereği önce testçi grubuna katıl, ardından Google Play'den ücretsiz indir.</p>
+
+      <div id="iosNote" class="ios-note" data-i18n="iosNote">📱 Kapalı Beta şu an yalnızca Android (Google Play) içindir. iOS sürümü ileride planlanmaktadır.</div>
+
+      <div class="step-box">
+        <div class="step-head">
+          <span class="step-num">1</span>
+          <span class="step-label" data-i18n="step1Label">Testçi Grubuna Katıl</span>
+        </div>
+        <p class="step-desc" data-i18n="step1Desc">Açılan Google Groups sayfasında "Gruba katıl" butonuna dokun.</p>
+        <a id="btnGoogleGroup" class="step-btn secondary" href="https://groups.google.com/g/tonogametester" target="_blank" rel="noopener" data-i18n="step1Btn">1. Google Groups'a Katıl</a>
+        <div id="step1DoneChip" class="step-done-chip" data-i18n="step1Done">✅ 1. Adım işaretlendi! Şimdi aşağıdan Google Play'e geçebilirsin.</div>
+      </div>
+
+      <div class="step-box" style="margin-bottom:0;">
+        <div class="step-head">
+          <span class="step-num">2</span>
+          <span class="step-label" data-i18n="step2Label">Google Play'den İndir</span>
+        </div>
+        <p class="step-desc" data-i18n="step2Desc">Testçi onayını kabul edip oyunu resmi Google Play Store'dan kur.</p>
+        <a id="btnPlayStore" class="step-btn primary" href="https://play.google.com/apps/testing/com.tono.kyotoceramic" target="_blank" rel="noopener" data-i18n="step2Btn">2. Google Play Kapalı Test'i Aç</a>
+        <a class="direct-play-link" href="https://play.google.com/store/apps/details?id=com.tono.kyotoceramic" target="_blank" rel="noopener" data-i18n="directPlay">Zaten katıldıysan doğrudan Google Play'de aç →</a>
+        <div class="step-tip" data-i18n="stepTip">💡 İpucu: Her iki adımda da telefonundaki aynı Google hesabını kullandığından emin ol.</div>
+      </div>
+    </section>
+
+    <section class="features">
+      <div class="feat">
+        <strong data-i18n="f1Title">Seramik Modu</strong>
+        <span data-i18n="f1Body">Süreli (45s) veya 3 Can seçeneğiyle koyu tonu bul.</span>
+      </div>
+      <div class="feat">
+        <strong data-i18n="f2Title">Hayvanlar Modu</strong>
+        <span data-i18n="f2Body">Hareketli civciv, inek ve ördek sürülerinde odak testi.</span>
+      </div>
+      <div class="feat">
+        <strong data-i18n="f3Title">7 Göz Rütbesi</strong>
+        <span data-i18n="f3Body">Kör Göz'den Kartal Göz'e yüksel, kartını paylaş.</span>
+      </div>
+      <div class="feat">
+        <strong data-i18n="f4Title">6 Dil &amp; Sıralama</strong>
+        <span data-i18n="f4Body">TR, EN, ES, PT, DE, FR ve canlı liderlik tablosu.</span>
+      </div>
+    </section>
+
+    <footer>
+      <div class="footer-links">
+        <a href="privacy-policy.html" data-i18n="linkPrivacy">Gizlilik Politikası</a>
+        <a href="terms.html" data-i18n="linkTerms">Kullanım Koşulları</a>
+        <a href="mailto:mhmtkara1461@gmail.com" data-i18n="linkContact">İletişim</a>
+      </div>
+      <p>© 2026 TONO • com.tono.kyotoceramic</p>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const COPY = {
+        tr: {
+          badgeBeta: "Kapalı Beta Açık • Ücretsiz",
+          inappTitle: "⚠️ Uygulama içi tarayıcıdasın",
+          inappBody: "Instagram/TikTok içi tarayıcıda Google oturumu kopabilir ve indirme açılmayabilir. Sorunsuz kurulum için Chrome'da aç.",
+          inappBtn: "Chrome'da Aç",
+          inappFallback: "Buton açılmazsa sağ üstteki ⋮ menüsünden \"Harici tarayıcıda aç\" seçeneğine dokun.",
+          funnelTitle: "Android Kapalı Beta'ya 2 Adımda Katıl",
+          funnelSub: "Google Play kuralı gereği önce testçi grubuna katıl, ardından Google Play'den ücretsiz indir.",
+          iosNote: "📱 Kapalı Beta şu an yalnızca Android (Google Play) içindir. iOS sürümü ileride planlanmaktadır.",
+          step1Label: "Testçi Grubuna Katıl",
+          step1Desc: "Açılan Google Groups sayfasında \"Gruba katıl\" butonuna dokun.",
+          step1Btn: "1. Google Groups'a Katıl",
+          step1Done: "✅ 1. Adım işaretlendi! Şimdi aşağıdan Google Play'e geçebilirsin.",
+          step2Label: "Google Play'den İndir",
+          step2Desc: "Testçi onayını kabul edip oyunu resmi Google Play Store'dan kur.",
+          step2Btn: "2. Google Play Kapalı Test'i Aç",
+          directPlay: "Zaten katıldıysan doğrudan Google Play'de aç →",
+          stepTip: "💡 İpucu: Her iki adımda da telefonundaki aynı Google hesabını kullandığından emin ol.",
+          f1Title: "Seramik Modu",
+          f1Body: "Süreli (45s) veya 3 Can seçeneğiyle koyu tonu bul.",
+          f2Title: "Hayvanlar Modu",
+          f2Body: "Hareketli civciv, inek ve ördek sürülerinde odak testi.",
+          f3Title: "7 Göz Rütbesi",
+          f3Body: "Kör Göz'den Kartal Göz'e yüksel, kartını paylaş.",
+          f4Title: "6 Dil & Sıralama",
+          f4Body: "TR, EN, ES, PT, DE, FR ve canlı liderlik tablosu.",
+          linkPrivacy: "Gizlilik Politikası",
+          linkTerms: "Kullanım Koşulları",
+          linkContact: "İletişim"
+        },
+        en: {
+          badgeBeta: "Closed Beta Open • Free",
+          inappTitle: "⚠️ You're in an in-app browser",
+          inappBody: "Google login may drop inside Instagram/TikTok browsers. Open in Chrome for a smooth Google Play install.",
+          inappBtn: "Open in Chrome",
+          inappFallback: "If the button doesn't work, tap ⋮ in the top-right corner and choose \"Open in browser\".",
+          funnelTitle: "Join the Android Closed Beta in 2 Steps",
+          funnelSub: "Google Play requires joining the tester group first, then opting in and installing free from Google Play.",
+          iosNote: "📱 The Closed Beta is currently Android (Google Play) only. An iOS version is planned for later.",
+          step1Label: "Join the Tester Group",
+          step1Desc: "On the Google Groups page, tap \"Join group\".",
+          step1Btn: "1. Join Google Group",
+          step1Done: "✅ Step 1 checked! Continue to Google Play below.",
+          step2Label: "Install from Google Play",
+          step2Desc: "Accept the tester invite and install directly from the official Google Play Store.",
+          step2Btn: "2. Open Google Play Closed Test",
+          directPlay: "Already opted in? Open directly in Google Play →",
+          stepTip: "💡 Tip: Make sure you use the same Google account in both steps.",
+          f1Title: "Ceramic Mode",
+          f1Body: "Timed (45s) or 3 Lives tray challenges with shifting tiles.",
+          f2Title: "Animals Mode",
+          f2Body: "Spot the darker Chick, Cow, or Duck in animated flocks.",
+          f3Title: "7 Eye-Rank Badges",
+          f3Body: "Climb from Blind Eye to Eagle Eye and share score cards.",
+          f4Title: "6 Languages & Ranks",
+          f4Body: "EN, TR, ES, PT, DE, FR plus a live global leaderboard.",
+          linkPrivacy: "Privacy Policy",
+          linkTerms: "Terms of Service",
+          linkContact: "Contact"
+        }
+      };
+
+      const btnTr = document.getElementById("btnLangTr");
+      const btnEn = document.getElementById("btnLangEn");
+      function applyLang(lang) {
+        const use = COPY[lang] ? lang : "en";
+        document.documentElement.lang = use;
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.getAttribute("data-i18n");
+          if (COPY[use][key]) el.textContent = COPY[use][key];
+        });
+        btnTr.classList.toggle("active", use === "tr");
+        btnEn.classList.toggle("active", use === "en");
+        try { localStorage.setItem("tono_site_lang", use); } catch (_) {}
+      }
+
+      let initLang = (navigator.language || "").toLowerCase().startsWith("tr") ? "tr" : "en";
+      try {
+        const saved = localStorage.getItem("tono_site_lang");
+        if (saved === "tr" || saved === "en") initLang = saved;
+      } catch (_) {}
+      applyLang(initLang);
+      btnTr.addEventListener("click", () => applyLang("tr"));
+      btnEn.addEventListener("click", () => applyLang("en"));
+
+      const ua = navigator.userAgent || "";
+      const isAndroid = /Android/i.test(ua);
+      const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const isInApp = /Instagram|FBAN|FBAV|FB_IAB|TikTok|BytedanceWebview|Snapchat|Line\//i.test(ua);
+
+      if (isInApp) {
+        const banner = document.getElementById("inAppBanner");
+        if (banner) banner.style.display = "block";
+        if (isAndroid) {
+          const btn = document.getElementById("btnOpenChrome");
+          if (btn) {
+            btn.href = "intent://" + window.location.host + window.location.pathname + window.location.search + "#Intent;scheme=https;package=com.android.chrome;end";
+            btn.style.display = "block";
+          }
+        }
+      }
+      if (isIOS) {
+        const note = document.getElementById("iosNote");
+        if (note) note.style.display = "block";
+      }
+
+      const btnGroup = document.getElementById("btnGoogleGroup");
+      const btnPlay = document.getElementById("btnPlayStore");
+      const chip = document.getElementById("step1DoneChip");
+      function markStep1() {
+        if (chip) chip.style.display = "block";
+        if (btnPlay) btnPlay.classList.add("ready-pulse");
+      }
+      try {
+        if (localStorage.getItem("tono_step1_clicked") === "1") markStep1();
+      } catch (_) {}
+      if (btnGroup) {
+        btnGroup.addEventListener("click", () => {
+          try { localStorage.setItem("tono_step1_clicked", "1"); } catch (_) {}
+          markStep1();
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
